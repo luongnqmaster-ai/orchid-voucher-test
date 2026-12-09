@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thử thông báo trình duyệt</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7A1F3D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: xưởng may, rõ ràng, thao tác nhanh
+   IDEA: phiếu công đoạn kẹp trên bảng ở chuyền may
+   PICTURE: bảng điều khiển thử — nút lớn + đèn trạng thái
+   COLOUR and TYPE: trắng, mận #7A1F3D, vàng cảnh báo #F2B705; Be Vietnam Pro
+   LAYOUT: một cột, phiếu kiểm tra trên, nút giữa, nhật ký dưới */
+:root{color-scheme:light dark;--bg:light-dark(#F4F1EC,#17120F);--card:light-dark(#FFFFFF,#221B17);--ink:light-dark(#1E1A17,#F3ECE6);--mute:light-dark(#6B625B,#B5A99F);--plum:light-dark(#7A1F3D,#E58AA8);--yel:#F2B705;--ok:light-dark(#1F7A4A,#6FD39B);--bad:light-dark(#B3261E,#FF8A80);--line:light-dark(#E3DCD3,#3A302A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.08;margin:0 0 8px;text-wrap:balance}
+p{margin:0 0 12px}.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.tag{display:inline-block;background:var(--plum);color:#fff;font-weight:600;font-size:13px;padding:3px 10px;border-radius:999px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0;box-shadow:0 1px 0 var(--line)}
+.card h2{font-size:18px;margin:0 0 12px}
+.chk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center}
+.chk b{font-weight:600}.pill{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.y{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.n{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.w{background:color-mix(in srgb,var(--yel) 25%,transparent);color:light-dark(#7A5A00,#FFD866)}
+</style>
+<span class="tag">Demo · App tiến độ sản xuất Orchid</span>
+<h1>Thử thông báo trình duyệt có âm thanh</h1>
+<p class="mute">iPhone: bấm Chia sẻ → Thêm vào MH chính, mở từ biểu tượng rồi mới thử. Bấm lần lượt từ bước 1 đến bước 4. Ô kiểm tra bên dưới cho biết máy này hỗ trợ tới đâu.</p>
+
+<div class="card">
+<h2>Máy này hỗ trợ gì</h2>
+<div class="chk" id="chk"></div>
+</div>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+button{font:inherit;font-weight:600;min-height:56px;border-radius:12px;border:2px solid var(--plum);background:var(--card);color:var(--plum);padding:10px 14px;cursor:pointer;text-align:left;display:flex;gap:10px;align-items:center}
+button:hover{background:color-mix(in srgb,var(--plum) 8%,var(--card))}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button.main{background:var(--plum);color:#fff}
+button .n0{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--yel);color:#1E1A17;font-size:14px}
+#count{font-weight:800;color:var(--plum)}
+</style>
+<div class="card">
+<h2>Các bước thử</h2>
+<label for="dept" style="display:block;font-weight:600;margin-bottom:6px">Phòng ban của bạn (mỗi phòng 1 bộ chuông)</label>
+<select id="dept" style="font:inherit;font-size:16px;width:100%;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;margin-bottom:14px">
+<option value="tk">Thiết kế</option><option value="pm">Phòng mẫu</option><option value="nm">Nhà máy</option><option value="ad">Admin</option></select>
+<div class="grid">
+<button class="main" id="bPerm"><span class="n0">1</span>Xin quyền thông báo</button>
+<button id="bSound"><span class="n0">2</span>Nghe thử 2 tiếng báo</button>
+<button id="bNow"><span class="n0">3</span>Gửi thông báo ngay</button>
+<button id="bLater"><span class="n0">4</span>Gửi sau 5 giây (chuyển tab đi)</button>
+</div>
+<p class="mute" style="margin-top:12px">Bước 4: bấm xong chuyển sang tab hoặc cửa sổ khác. Sau 5 giây sẽ có thông báo kèm tiếng báo gấp. <span id="count"></span></p>
+</div>
+
+<style>
+#log{list-style:none;margin:0;padding:0;font-size:14px}
+#log li{padding:8px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px}
+#log time{color:var(--mute);font-variant-numeric:tabular-nums}
+</style>
+<div class="card">
+<h2>Nhật ký</h2>
+<ul id="log"><li><time>—</time><span class="mute">Chưa có thao tác.</span></li></ul>
+</div>
+<p class="mute" style="font-size:13px">Nội dung thông báo là mẫu thử (mã hàng giả định), không lấy từ dữ liệu thật.</p>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let first=true;
+function log(msg){const ul=$('log');if(first){ul.innerHTML='';first=false}
+  const t=new Date().toLocaleTimeString('vi-VN');ul.insertAdjacentHTML('afterbegin',`<li><time>${t}</time><span>${esc(msg)}</span></li>`)}
+let inFrame=false;try{inFrame=window.self!==window.top}catch(e){inFrame=true}
+const has='Notification' in window;let swReg=null;
+function perm(){return has?Notification.permission:'không có'}
+function render(){
+  const p=perm();
+  const rows=[
+    ['Trình duyệt có tính năng thông báo',has?['Có','y']:['Không','n']],
+    ['Kết nối an toàn (https)',window.isSecureContext?['Có','y']:['Không','n']],
+    ['Trang đang nằm trong khung (iframe)',inFrame?['Có — có thể bị chặn','w']:['Không','y']],
+    ['Quyền thông báo',p==='granted'?['Đã cho phép','y']:p==='denied'?['Đã chặn','n']:['Chưa hỏi','w']],
+    ['Service worker (bắt buộc với Android)',swReg?['Đã chạy','y']:('serviceWorker' in navigator?['Đang khởi động','w']:['Không có','n'])],
+    ['Mở từ màn hình chính',matchMedia('(display-mode: standalone)').matches||navigator.standalone?['Có','y']:['Không (iPhone bắt buộc)','w']],
+    ['Phát âm thanh riêng',('AudioContext' in window||'webkitAudioContext' in window)?['Có','y']:['Không','n']]
+  ];
+  $('chk').innerHTML=rows.map(([a,[b,c]])=>`<b>${esc(a)}</b><span class="pill ${c}">${esc(b)}</span>`).join('');
+}
+render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{swReg=r;render();log('Service worker đã sẵn sàng.')}).catch(e=>log('Lỗi service worker: '+e.message))}
+let ac=null;
+function tone(seq){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+    let t=ac.currentTime+0.02;
+    for(const [f,d] of seq){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.35,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+0.02);t+=d+0.05}
+    return true}catch(e){log('Không phát được âm thanh: '+e.message);return false}
+}
+const BELLS={
+ tk:{name:'Thiết kế',soft:[[1046,0.25],[1318,0.25],[1568,0.4]],urgent:[[1568,0.12],[1318,0.12],[1568,0.12],[1318,0.12],[1568,0.3]]},
+ pm:{name:'Phòng mẫu',soft:[[880,0.15],[880,0.25]],urgent:[[880,0.1],[880,0.1],[880,0.1],[660,0.1],[880,0.3]]},
+ nm:{name:'Nhà máy',soft:[[523,0.35]],urgent:[[523,0.25],[392,0.25],[523,0.25],[392,0.4]]},
+ ad:{name:'Admin',soft:[[660,0.12],[990,0.2]],urgent:[[988,0.14],[740,0.14],[988,0.14],[740,0.14],[988,0.3]]}};
+const B=()=>BELLS[$('dept').value];
+try{const v=localStorage.getItem('orchid-dept');if(v&&BELLS[v])$('dept').value=v}catch(e){}
+$('dept').onchange=()=>{try{localStorage.setItem('orchid-dept',$('dept').value)}catch(e){}tone(B().soft);log('Đổi sang chuông '+B().name)};
+function notify(title,body,urgent){
+  if(!has){log('Máy này không hỗ trợ thông báo trình duyệt.');return}
+  if(Notification.permission!=='granted'){log('Chưa có quyền. Bấm bước 1 trước.');return}
+  title='['+B().name.toUpperCase()+'] '+title;
+  const opt={body,tag:'orchid-test-'+Date.now(),requireInteraction:urgent,icon:'icon-192.png',badge:'icon-192.png',vibrate:urgent?[200,100,200,100,400]:[150]};
+  try{if(swReg){swReg.showNotification(title,opt).then(()=>log('Đã gửi thông báo: '+title)).catch(e=>log('Lỗi gửi: '+e.message))}
+    else{const n=new Notification(title,opt);n.onclick=()=>{window.focus();n.close()};log('Đã gửi thông báo: '+title)}}
+  catch(e){log('Trình duyệt từ chối tạo thông báo ('+e.message+').')}
+  tone(urgent?B().urgent:B().soft);
+}
+$('bPerm').onclick=async()=>{
+  if(!has){log('Máy này không hỗ trợ thông báo trình duyệt.');return}
+  try{const r=await Notification.requestPermission();log('Kết quả xin quyền: '+(r==='granted'?'đã cho phép':r==='denied'?'bị chặn':'chưa trả lời'))}
+  catch(e){log('Không hỏi được quyền: '+e.message)}
+  if(ac===null)tone([[1,0.01]]);render();
+};
+$('bSound').onclick=()=>{if(tone(B().soft))log(B().name+' · tiếng nhẹ: có việc mới.');
+  setTimeout(()=>{if(tone(B().urgent))log(B().name+' · tiếng gấp: quá hạn / bị trả lại.')},1400)};
+$('bNow').onclick=()=>notify('Việc mới: mã ORC-T12-001','Đã chuyển sang B4 · May mẫu. Hạn: hôm nay 17:00.',false);
+let timer=null;
+$('bLater').onclick=()=>{
+  if(timer){log('Đang đếm giờ, chờ chút.');return}
+  tone([[1,0.01]]);let s=5;$('count').textContent='Còn '+s+' giây…';log('Hẹn gửi sau 5 giây. Chuyển tab đi.');
+  timer=setInterval(()=>{s--;$('count').textContent=s>0?'Còn '+s+' giây…':'';
+    if(s<=0){clearInterval(timer);timer=null;notify('GẤP: KCS trả lại mã ORC-T12-001','Lô 2 không đạt, trả về B13 · May làm lại.',true)}},1000);
+};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+}
+</script>
+</body>
+</html>
